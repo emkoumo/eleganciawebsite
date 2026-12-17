@@ -28,6 +28,7 @@ export function Header({ locale }: { locale: Locale }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const toggleRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
+  const headerRef = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
   const d = getDictionary(locale)
   const other: Locale = locale === 'en' ? 'el' : 'en'
@@ -98,6 +99,19 @@ export function Header({ locale }: { locale: Locale }) {
     return () => document.removeEventListener('keydown', onKey)
   }, [menuOpen, close])
 
+  /* The header is fixed, so in-page anchors must land below it. Publish its
+     real height (the ESPA strip scales with width) for scroll-padding-top. */
+  useEffect(() => {
+    const el = headerRef.current
+    if (!el) return
+    const root = document.documentElement
+    const update = () => root.style.setProperty('--header-h', `${el.offsetHeight}px`)
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
   /* Lock background scroll while the overlay is up, compensating for the
      scrollbar so the page underneath does not jump sideways. */
   useEffect(() => {
@@ -162,16 +176,16 @@ export function Header({ locale }: { locale: Locale }) {
 
   return (
     /*
-      `absolute`, not `fixed`: the header scrolls away with the page instead of
-      following it down, which is what was asked for.
+      `fixed`: the header stays at the top of the viewport while the page
+      scrolls under it.
 
-      Still taken out of flow rather than left static, and that is load-bearing.
+      Taken out of flow rather than sticky, and that is load-bearing.
       It overlays the top of the hero, so header height + hero height is exactly
       one viewport — the hero can simply be min-h-svh and there is no strip of
       the next section showing under it. A static header would stack above the
       hero and push 100svh of photograph partly below the fold.
     */
-    <header className="on-dark absolute inset-x-0 top-0 z-40 border-b border-champagne/15 bg-espresso">
+    <header ref={headerRef} className="on-dark fixed inset-x-0 top-0 z-40 border-b border-champagne/15 bg-espresso">
       {/* EU/ESPA acknowledgement sits above the nav, inside the banner
           landmark, so the whole dark block reads as one header. */}
       <EspaBanner locale={locale} />

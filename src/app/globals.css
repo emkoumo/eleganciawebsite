@@ -48,11 +48,11 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    /* The header is absolutely positioned at the top of the document, not
-       fixed, so by the time any anchor target is reached it has scrolled out of
-       view and there is nothing to clear. This is now just breathing room above
-       a heading you have jumped to, rather than a header-height offset. */
-    scroll-padding-top: 2rem;
+    /* The header is fixed, so anchor targets must clear it. Header.tsx
+       publishes its measured height as --header-h; the fallback covers the
+       first paint and no-JS. The extra 2rem is breathing room above the
+       heading you jumped to. */
+    scroll-padding-top: calc(var(--header-h, 7.75rem) + 2rem);
     -webkit-text-size-adjust: 100%;
   }
 
