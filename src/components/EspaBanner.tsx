@@ -22,10 +22,9 @@ import { getDictionary, type Locale } from '@/lib/i18n'
        a sighted one gets. (By contrast the hero photo and the logo mark are
        decorative or duplicated by adjacent text, so those are alt="".)
 
-     * Not a link. ESPA banners are often wired to espa.gr, but a link here
-       would be an unlabelled image link leaving the site, and nothing on the
-       page tells the visitor where it goes. The static image says everything
-       the rule requires without that cost.
+     * A link to the project's ESPA poster (PDF, new tab). The image alt plus
+       an sr-only "(PDF) opens in a new tab" make up the link name, so a
+       screen-reader user knows where it goes before activating it.
 
      * The strip is espresso, matching the nav row below it, so the two read as
        one header rather than a white bar stacked on a dark one. The artwork
@@ -50,15 +49,26 @@ export function EspaBanner({ locale }: { locale: Locale }) {
           so it sits in the middle of its own strip rather than aligning to the
           logo below it. */}
       <div className="mx-auto flex max-w-6xl justify-center">
-        <Image
-          src={d.espa.src}
-          alt={d.espa.alt}
-          width={1956}
-          height={231}
-          priority
-          sizes="(min-width: 640px) 460px, 100vw"
-          className="h-auto w-full max-w-[460px]"
-        />
+        {/* Opens the official ESPA project poster (PDF) in a new tab. The link
+            name is the image alt plus "PDF, opens in a new tab", so the
+            destination is announced. */}
+        <a
+          href="/documents/espa/espa-poster.pdf"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="block w-full max-w-[460px]"
+        >
+          <Image
+            src={d.espa.src}
+            alt={d.espa.alt}
+            width={1956}
+            height={231}
+            priority
+            sizes="(min-width: 640px) 460px, 100vw"
+            className="h-auto w-full"
+          />
+          <span className="sr-only"> (PDF) {d.opensNewTab}</span>
+        </a>
       </div>
     </div>
   )
